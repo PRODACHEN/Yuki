@@ -266,10 +266,26 @@ async function loadData() {
 }
 
 // ---------- отправка боту ----------
+// Открыто из кнопки меню → sendData не работает, шлём короткую команду /start <код> в чат.
+const GCODE = {"блэкджек": "bj", "дурак": "durak", "крестики-нолики": "ttt", "морской бой": "bs"};
+const STUDY = ["Фізика — механіка", "Вища математика — границі", "Хімія", "Англійська"];
+const b64u = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function shortCode(o) {
+  if (o.type === "game") return `g_${GCODE[o.game] || "bj"}_${o.you | 0}_${o.yuki | 0}_${o.draws | 0}`;
+  if (o.type === "action") {
+    if (o.action.startsWith("study:")) { const i = STUDY.indexOf(o.action.slice(6)); return i >= 0 ? "s_" + i : null; }
+    return /^[a-z]+$/.test(o.action) ? "a_" + o.action : null;
+  }
+  if (o.type === "remind") { const c = "r_" + o.time.replace(":", "") + "_" + b64u(o.text); return c.length <= 64 ? c : null; }
+  return null;
+}
 function sendToYuki(obj) {
   const s = JSON.stringify(obj);
-  if (tg && tg.sendData) { try { tg.sendData(s); return; } catch (e) {} }
-  alert("Открой приложение кнопкой «🎮 Юки» в чате — тогда я смогу передать ей это.\n\n" + s);
+  const fromMenu = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+  if (tg && tg.sendData && !fromMenu) { try { tg.sendData(s); return; } catch (e) {} }
+  const code = shortCode(obj);
+  if (tg && code) { tg.openTelegramLink(`https://t.me/${D.bot || "my_yuki_yes_bot"}?start=${code}`); setTimeout(() => { try { tg.close(); } catch (e) {} }, 300); return; }
+  alert(obj.type === "remind" ? "Текст длинный — напиши ей в чат: «напомни в " + obj.time + " " + obj.text + "»" : "Не получилось передать 😕");
 }
 
 // ---------- навигация ----------
