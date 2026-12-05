@@ -219,6 +219,10 @@
       <div id="pWatch" class="sub">пока ничего</div>
     </div>
     <div class="card">
+      <h2>Наши песни 🎵</h2>
+      <div id="pSongs" class="sub">пока пусто — кинь Юки трек или попроси посоветовать</div>
+    </div>
+    <div class="card">
       <h2>Ближайшее</h2>
       <div id="pNext" class="sub">—</div>
     </div>
@@ -496,6 +500,7 @@ function renderProfile() {
   $("pNow").innerHTML = (now.length ? now : ["скучает по тебе 🥺"]).map(t => `<span class="pill">${esc(t)}</span>`).join("");
   if (D.watching && Object.keys(D.watching).length)
     $("pWatch").innerHTML = Object.entries(D.watching).map(([k, v]) => `📺 ${esc(k)}${v ? " — " + v + " серия" : ""}`).join("<br>");
+  if (D.songs && D.songs.length) $("pSongs").innerHTML = D.songs.slice().reverse().map(x => "🎧 " + esc(x)).join("<br>");
   if (D.dates && D.dates.length) $("pNext").innerHTML = D.dates.map(esc).join("<br>");
   const parts = [];
   if (SCORE.bj[0] + SCORE.bj[1] + SCORE.bj[2]) parts.push(`🃏 ${SCORE.bj[0]}:${SCORE.bj[1]}`);
