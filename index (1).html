@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Юки</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#14111a; --card:#1f1a28; --card2:#2a2336; --text:#f3eefa; --muted:#a79bb8;
+    --accent:#ff6fae; --accent2:#9b7bff; --good:#5fd38d; --bad:#ff6b6b; --line:#3a3047;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:76px;user-select:none}
+  header{padding:14px 16px 6px;display:flex;align-items:center;gap:12px}
+  .ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  h1{font-size:19px;margin:0}
+  .sub{color:var(--muted);font-size:13px}
+  main{padding:8px 14px}
+  .card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+  .card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+  .big{font-size:26px;font-weight:700}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{background:var(--card2);border-radius:999px;padding:6px 12px;font-size:13px}
+  button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--card2);color:var(--text);cursor:pointer}
+  button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+  button:disabled{opacity:.4}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px}
+  .act b{font-size:20px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#0f0c14ee;backdrop-filter:blur(10px);display:flex;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:none;padding:6px 2px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button span{font-size:20px}
+  nav button.on{color:var(--accent)}
+  .hidden{display:none!important}
+  .yuki-say{background:var(--card2);border-radius:14px 14px 14px 4px;padding:9px 12px;margin:8px 0;font-size:14px;min-height:20px}
+  .score{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:6px}
+  .gamelist button{width:100%;text-align:left;margin:6px 0;padding:14px;display:flex;justify-content:space-between;align-items:center}
+  .back{background:none;color:var(--muted);padding:4px 0;margin-bottom:4px}
+  /* cards */
+  .cards{display:flex;flex-wrap:wrap;gap:6px;min-height:76px;align-items:center}
+  .c{width:48px;height:70px;border-radius:8px;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-weight:700;font-size:15px;box-shadow:0 2px 6px #0006;flex:none}
+  .c.red{color:#d7263d}
+  .c .s{align-self:flex-end;font-size:18px}
+  .c.back-c{background:repeating-linear-gradient(45deg,var(--accent2),var(--accent2) 6px,var(--accent) 6px,var(--accent) 12px)}
+  .c.sel{outline:3px solid var(--accent);transform:translateY(-6px)}
+  .c.can{outline:2px dashed var(--good)}
+  .c.trump{box-shadow:0 0 0 2px gold,0 2px 6px #0006}
+  .pairs{display:flex;flex-wrap:wrap;gap:10px;min-height:80px}
+  .pair{position:relative;width:62px;height:84px}
+  .pair .c{position:absolute;left:0;top:0}
+  .pair .c+.c{left:12px;top:12px}
+  .label{color:var(--muted);font-size:12px;margin:6px 0 4px}
+  /* анимации */
+  .cards,.pairs,#dkP{perspective:600px}
+  .a-deal{animation:deal .42s cubic-bezier(.2,.9,.3,1.25) both}
+  @keyframes deal{from{opacity:0;transform:translate(-40px,-60px) rotate(-25deg) scale(.6)}to{opacity:1;transform:none}}
+  .a-flip{animation:flip .5s ease both}
+  @keyframes flip{0%{transform:rotateY(90deg);filter:brightness(.6)}100%{transform:rotateY(0)}}
+  .a-pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  .a-boom{animation:boom .55s ease both}
+  @keyframes boom{0%{transform:scale(.4);box-shadow:0 0 0 0 #ff5d73cc}50%{transform:scale(1.25);box-shadow:0 0 0 8px #ff5d7300}100%{transform:scale(1)}}
+  .a-splash{animation:splash .5s ease both}
+  @keyframes splash{0%{transform:scale(.3);background:#5aa9ff}100%{transform:scale(1)}}
+  .a-shake{animation:shake .45s ease}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .a-glow{animation:glow 1s ease 2}
+  @keyframes glow{50%{box-shadow:0 0 0 3px var(--accent),0 0 22px var(--accent)}}
+  #banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:50;pointer-events:none;font-size:30px;font-weight:800;padding:16px 26px;border-radius:20px;background:#1f1a28ee;box-shadow:0 10px 40px #000a;white-space:nowrap;animation:bannerIn 1.6s ease forwards}
+  @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
+  .confetti{position:fixed;top:-30px;z-index:49;pointer-events:none;font-size:22px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .ttt button.win{background:var(--accent);color:#fff;animation:pop .4s ease}
+  button:active{transform:scale(.95)}
+  button{transition:transform .1s}
+  /* ttt */
+  .ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:8px auto}
+  .ttt button{aspect-ratio:1;font-size:40px;font-weight:700;padding:0}
+  .ttt .x{color:var(--accent2)} .ttt .o{color:var(--accent)}
+  /* battleship */
+  .bs{display:grid;gap:3px;margin:6px auto;max-width:330px}
+  .bs div{aspect-ratio:1;border-radius:5px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .bs .ship{background:#4b3d63}
+  .bs .hit{background:var(--bad)}
+  .bs .miss{background:#2c2638;color:var(--muted)}
+  .bs .miss::after{content:"•"}
+  .bs .sunk{background:#7a1f2b}
+  .bs.enemy div{cursor:pointer}
+  table.sch{width:100%;border-collapse:collapse;font-size:14px}
+  table.sch td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.sch td:first-child{color:var(--muted);width:52px}
+  .kind{color:var(--muted);font-size:12px}
+  .tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .tabs button{padding:7px 11px;font-size:13px}
+  .tabs button.on{background:var(--accent);color:#fff}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="ava">🌸</div>
+  <div>
+    <h1>Юки</h1>
+    <div class="sub" id="hdrStatus">в сети</div>
+  </div>
+</header>
+
+<main>
+  <!-- ПРОФИЛЬ -->
+  <section id="tab-profile">
+    <div class="card">
+      <h2>Мы вместе</h2>
+      <div class="big" id="pDays">—</div>
+      <div class="sub" id="pSince"></div>
+    </div>
+    <div class="card">
+      <h2>Сейчас</h2>
+      <div class="row" id="pNow"></div>
+    </div>
+    <div class="card">
+      <h2>Смотрим вместе</h2>
+      <div id="pWatch" class="sub">пока ничего</div>
+    </div>
+    <div class="card">
+      <h2>Ближайшее</h2>
+      <div id="pNext" class="sub">—</div>
+    </div>
+    <div class="card">
+      <h2>Счёт в играх</h2>
+      <div id="pScore" class="sub">ещё не играли</div>
+    </div>
+  </section>
+
+  <!-- ДЕЙСТВИЯ -->
+  <section id="tab-actions" class="hidden">
+    <div class="card">
+      <h2>Попросить Юки</h2>
+      <div class="grid2">
+        <button class="act" data-act="selfie"><b>🤳</b>Скинь селфи</button>
+        <button class="act" data-act="voice"><b>🎙</b>Голосовое</button>
+        <button class="act" data-act="miss"><b>🥺</b>Я соскучился</button>
+        <button class="act" data-act="day"><b>☕</b>Как твой день?</button>
+        <button class="act" data-act="watch"><b>📺</b>Что посмотреть?</button>
+        <button class="act" data-act="song"><b>🎵</b>Посоветуй песню</button>
+        <button class="act" data-act="goodnight"><b>🌙</b>Спокойной ночи</button>
+        <button class="act" data-act="morning"><b>🌅</b>Доброе утро</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Учёба</h2>
+      <div class="grid2">
+        <button class="act" data-act="study:Фізика — механіка"><b>⚙️</b>Физика</button>
+        <button class="act" data-act="study:Вища математика — границі"><b>📐</b>Вышмат</button>
+        <button class="act" data-act="study:Хімія"><b>🧪</b>Химия</button>
+        <button class="act" data-act="study:Англійська"><b>🇬🇧</b>Английский</button>
+      </div>
+      <p class="sub">Юки будет гонять тебя по вопросам. Закончить: /study stop</p>
+    </div>
+    <div class="card">
+      <h2>Напоминание</h2>
+      <div class="row">
+        <input id="remText" placeholder="что напомнить" style="flex:1;min-width:140px;padding:10px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit">
+        <input id="remTime" type="time" style="padding:10px;border-radius:10px;border:0;background:var(--card2);color:var(--text);font:inherit">
+      </div>
+      <button class="primary" id="remBtn" style="margin-top:10px;width:100%">Попросить напомнить</button>
+    </div>
+  </section>
+
+  <!-- РАСПИСАНИЕ -->
+  <section id="tab-schedule" class="hidden">
+    <div class="card">
+      <div class="tabs" id="schWeek"></div>
+      <div class="tabs" id="schDay"></div>
+      <table class="sch" id="schTable"></table>
+      <p class="sub" id="schNote"></p>
+    </div>
+  </section>
+
+  <!-- ИГРЫ: список -->
+  <section id="tab-games" class="hidden">
+    <div id="gameMenu" class="card gamelist">
+      <h2>Сыграть с Юки</h2>
+      <button data-game="bj">🃏 Блэкджек <span class="muted">21 очко</span></button>
+      <button data-game="durak">♠️ Дурак <span class="muted">подкидной</span></button>
+      <button data-game="ttt">❌ Крестики-нолики <span class="muted">3×3</span></button>
+      <button data-game="bs">🚢 Морской бой <span class="muted">8×8</span></button>
+      <p class="sub">Сыграй сколько хочешь, а потом нажми «Рассказать Юки» — она узнает счёт и отреагирует.</p>
+    </div>
+
+    <!-- Блэкджек -->
+    <div id="g-bj" class="card hidden">
+      <button class="back" data-back>← к играм</button>
+      <div class="score"><span>Ты: <b id="bjW">0</b></span><span>Юки: <b id="bjL">0</b></span><span>Ничьи: <b id="bjD">0</b></span></div>
+      <div class="label">Юки <span id="bjYS"></span></div>
+      <div class="cards" id="bjY"></div>
+      <div class="label">Ты <span id="bjPS"></span></div>
+      <div class="cards" id="bjP"></div>
+      <div class="yuki-say" id="bjSay"></div>
+      <div class="row">
+        <button class="primary" id="bjHit" style="flex:1">Ещё</button>
+        <button id="bjStand" style="flex:1">Хватит</button>
+        <button id="bjNew" style="flex:1">Новая раздача</button>
+      </div>
+      <button class="primary" style="width:100%;margin-top:10px" data-report="bj">Рассказать Юки 💌</button>
+    </div>
+
+    <!-- Дурак -->
+    <div id="g-durak" class="card hidden">
+      <button class="back" data-back>← к играм</button>
+      <div class="score"><span>Ты: <b id="dkW">0</b></span><span>Юки: <b id="dkL">0</b></span><span>Колода: <b id="dkDeck">0</b></span></div>
+      <div class="row" style="align-items:center;gap:8px">
+        <span class="label" style="margin:0">Козырь:</span><div id="dkTrump"></div>
+        <span class="label" style="margin:0">У Юки: <b id="dkYN">0</b> карт</span>
+      </div>
+      <div class="cards" id="dkY" style="min-height:40px"></div>
+      <div class="label">Стол</div>
+      <div class="pairs" id="dkTable"></div>
+      <div class="yuki-say" id="dkSay"></div>
+      <div class="label">Твои карты <span id="dkRole"></span></div>
+      <div class="cards" id="dkP"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="dkBito" style="flex:1">Бито</button>
+        <button id="dkTake" style="flex:1">Беру</button>
+        <button id="dkNew" style="flex:1">Новая игра</button>
+      </div>
+      <button class="primary" style="width:100%;margin-top:10px" data-report="durak">Рассказать Юки 💌</button>
+    </div>
+
+    <!-- Крестики-нолики -->
+    <div id="g-ttt" class="card hidden">
+      <button class="back" data-back>← к играм</button>
+      <div class="score"><span>Ты (❌): <b id="tW">0</b></span><span>Юки (⭕): <b id="tL">0</b></span><span>Ничьи: <b id="tD">0</b></span></div>
+      <div class="ttt" id="tBoard"></div>
+      <div class="yuki-say" id="tSay"></div>
+      <button id="tNew" style="width:100%">Ещё партию</button>
+      <button class="primary" style="width:100%;margin-top:10px" data-report="ttt">Рассказать Юки 💌</button>
+    </div>
+
+    <!-- Морской бой -->
+    <div id="g-bs" class="card hidden">
+      <button class="back" data-back>← к играм</button>
+      <div class="score"><span>Ты: <b id="bsW">0</b></span><span>Юки: <b id="bsL">0</b></span></div>
+      <div class="label">Поле Юки — стреляй</div>
+      <div class="bs enemy" id="bsE"></div>
+      <div class="yuki-say" id="bsSay"></div>
+      <div class="label">Твой флот</div>
+      <div class="bs" id="bsM"></div>
+      <div class="row">
+        <button id="bsShuffle" style="flex:1">Перемешать корабли</button>
+        <button id="bsNew" style="flex:1">Новая игра</button>
+      </div>
+      <button class="primary" style="width:100%;margin-top:10px" data-report="bs">Рассказать Юки 💌</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="profile" class="on"><span>🌸</span>Юки</button>
+  <button data-tab="games"><span>🎮</span>Игры</button>
+  <button data-tab="actions"><span>💬</span>Действия</button>
+  <button data-tab="schedule"><span>📅</span>Пары</button>
+</nav>
+
+<script>
+"use strict";
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#14111a"); tg.setBackgroundColor("#14111a"); } catch (e) {} }
+const haptic = t => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- данные от бота (в #хеше ссылки) ----------
+let D = {};
+const b64bytes = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function loadData() {
+  // данные в ?d=... (Telegram дописывает в #хеш свои параметры, поэтому хеш ненадёжен)
+  let h = new URLSearchParams(location.search).get("d") || "";
+  if (!h) h = location.hash.slice(1).split("&")[0];
+  if (!h || h.startsWith("tgWebApp")) return {};
+  try {
+    if (h[0] === "z" && "DecompressionStream" in window) { // сжатые данные от бота
+      const stream = new Blob([b64bytes(h.slice(1))]).stream().pipeThrough(new DecompressionStream("deflate"));
+      return JSON.parse(await new Response(stream).text());
+    }
+    if (h[0] === "j") return JSON.parse(new TextDecoder().decode(b64bytes(h.slice(1))));
+  } catch (e) {}
+  return {};
+}
+
+// ---------- отправка боту ----------
+// Открыто из кнопки меню → sendData не работает, шлём короткую команду /start <код> в чат.
+const GCODE = {"блэкджек": "bj", "дурак": "durak", "крестики-нолики": "ttt", "морской бой": "bs"};
+const STUDY = ["Фізика — механіка", "Вища математика — границі", "Хімія", "Англійська"];
+const b64u = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function shortCode(o) {
+  if (o.type === "game") return `g_${GCODE[o.game] || "bj"}_${o.you | 0}_${o.yuki | 0}_${o.draws | 0}`;
+  if (o.type === "action") {
+    if (o.action.startsWith("study:")) { const i = STUDY.indexOf(o.action.slice(6)); return i >= 0 ? "s_" + i : null; }
+    return /^[a-z]+$/.test(o.action) ? "a_" + o.action : null;
+  }
+  if (o.type === "remind") { const c = "r_" + o.time.replace(":", "") + "_" + b64u(o.text); return c.length <= 64 ? c : null; }
+  return null;
+}
+function sendToYuki(obj) {
+  const s = JSON.stringify(obj);
+  const fromMenu = !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+  if (tg && tg.sendData && !fromMenu) { try { tg.sendData(s); return; } catch (e) {} }
+  const code = shortCode(obj);
+  if (tg && code) { tg.openTelegramLink(`https://t.me/${D.bot || "my_yuki_yes_bot"}?start=${code}`); setTimeout(() => { try { tg.close(); } catch (e) {} }, 300); return; }
+  alert(obj.type === "remind" ? "Текст длинный — напиши ей в чат: «напомни в " + obj.time + " " + obj.text + "»" : "Не получилось передать 😕");
+}
+
+// ---------- навигация ----------
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["profile", "games", "actions", "schedule"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
+  haptic();
+});
+
+// ---------- профиль ----------
+const SCORE = {bj: [0, 0, 0], durak: [0, 0], ttt: [0, 0, 0], bs: [0, 0]};
+function renderProfile() {
+  if (D.status) $("hdrStatus").textContent = D.status;
+  if (D.since) {
+    const d0 = new Date(D.since + "T00:00:00"), now = new Date();
+    const days = Math.floor((now - d0) / 864e5);
+    let months = (now.getFullYear() - d0.getFullYear()) * 12 + now.getMonth() - d0.getMonth();
+    if (now.getDate() < d0.getDate()) months--;
+    $("pDays").textContent = days + " дн. 💞";
+    $("pSince").textContent = "с " + d0.toLocaleDateString("ru-RU") + " · " + months + " мес.";
+  } else { $("pDays").textContent = "💞"; }
+  const now = [];
+  if (D.status) now.push(D.status);
+  if (D.weather) now.push("🌡 " + D.weather);
+  if (D.mood) now.push(D.mood);
+  $("pNow").innerHTML = (now.length ? now : ["скучает по тебе 🥺"]).map(t => `<span class="pill">${esc(t)}</span>`).join("");
+  if (D.watching && Object.keys(D.watching).length)
+    $("pWatch").innerHTML = Object.entries(D.watching).map(([k, v]) => `📺 ${esc(k)}${v ? " — " + v + " серия" : ""}`).join("<br>");
+  if (D.dates && D.dates.length) $("pNext").innerHTML = D.dates.map(esc).join("<br>");
+  const parts = [];
+  if (SCORE.bj[0] + SCORE.bj[1] + SCORE.bj[2]) parts.push(`🃏 ${SCORE.bj[0]}:${SCORE.bj[1]}`);
+  if (SCORE.durak[0] + SCORE.durak[1]) parts.push(`♠️ ${SCORE.durak[0]}:${SCORE.durak[1]}`);
+  if (SCORE.ttt[0] + SCORE.ttt[1] + SCORE.ttt[2]) parts.push(`❌ ${SCORE.ttt[0]}:${SCORE.ttt[1]}`);
+  if (SCORE.bs[0] + SCORE.bs[1]) parts.push(`🚢 ${SCORE.bs[0]}:${SCORE.bs[1]}`);
+  $("pScore").textContent = parts.length ? "ты : Юки — " + parts.join(" · ") : "ещё не играли";
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// ---------- действия ----------
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
+  haptic("medium");
+  sendToYuki({type: "action", action: b.dataset.act});
+});
+$("remBtn").onclick = () => {
+  const t = $("remText").value.trim(), tm = $("remTime").value;
+  if (!t || !tm) { $("remText").placeholder = "напиши что и выбери время 🙏"; return; }
+  sendToYuki({type: "remind", text: t, time: tm});
+};
+
+// ---------- расписание ----------
+const DAYS = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
+let schW = String(D.week || "1"), schD = DAYS[Math.min(5, (new Date().getDay() + 6) % 7)] || "ПН";
+function renderSchedule() {
+  const S = D.schedule;
+  if (!S) { $("schTable").innerHTML = "<tr><td colspan=2>Расписание не пришло — открой приложение командой /app ещё раз.</td></tr>"; return; }
+  $("schWeek").innerHTML = ["1", "2"].map(w => `<button data-w="${w}" class="${w === schW ? "on" : ""}">${w}-я неделя${w === String(D.week) ? " (сейчас)" : ""}</button>`).join("");
+  $("schDay").innerHTML = DAYS.map(d => `<button data-d="${d}" class="${d === schD ? "on" : ""}">${d}</button>`).join("");
+  const rows = (S.weeks[schW] || {})[schD] || [];
+  $("schTable").innerHTML = rows.length ? rows.map(([n, name, kind]) => `<tr><td>${S.times[n]}</td><td>${esc(name)}<div class="kind">${esc(kind)}</div></td></tr>`).join("")
+    : `<tr><td colspan=2 class="center muted">пар нет 🎉</td></tr>`;
+  $("schNote").textContent = S.group || "";
+  $("schWeek").querySelectorAll("button").forEach(b => b.onclick = () => { schW = b.dataset.w; renderSchedule(); });
+  $("schDay").querySelectorAll("button").forEach(b => b.onclick = () => { schD = b.dataset.d; renderSchedule(); });
+}
+
+// ---------- игры: общее ----------
+function openGame(g) {
+  $("gameMenu").classList.add("hidden");
+  ["bj", "durak", "ttt", "bs"].forEach(x => $("g-" + x).classList.toggle("hidden", x !== g));
+  ({bj: bjNew, durak: dkNew, ttt: tNew, bs: bsNew})[g]();
+}
+document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => { haptic(); openGame(b.dataset.game); });
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => {
+  ["bj", "durak", "ttt", "bs"].forEach(x => $("g-" + x).classList.add("hidden"));
+  $("gameMenu").classList.remove("hidden"); renderProfile();
+});
+const GAME_NAMES = {bj: "блэкджек", durak: "дурак", ttt: "крестики-нолики", bs: "морской бой"};
+document.querySelectorAll("[data-report]").forEach(b => b.onclick = () => {
+  const g = b.dataset.report, s = SCORE[g];
+  sendToYuki({type: "game", game: GAME_NAMES[g], you: s[0], yuki: s[1], draws: s[2] || 0});
+});
+const say = (id, arr) => { $(id).textContent = rnd(arr); };
+
+// ---------- карты ----------
+const SUITS = ["♠", "♥", "♦", "♣"];
+const RED = s => s === "♥" || s === "♦";
+function cardHTML(c, cls = "") {
+  if (!c) return `<div class="c back-c ${cls}" data-k="back"></div>`;
+  return `<div class="c ${RED(c.s) ? "red" : ""} ${cls}" data-k="${c.r}${c.s}"><span>${c.r}</span><span class="s">${c.s}</span></div>`;
+}
+
+// ================= БЛЭКДЖЕК =================
+let bj = {};
+const BJ_RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+function bjVal(h) {
+  let v = 0, a = 0;
+  for (const c of h) { if (c.r === "A") { a++; v += 11; } else if ("JQK".includes(c.r)) v += 10; else v += +c.r; }
+  while (v > 21 && a) { v -= 10; a--; }
+  return v;
+}
+function bjNew() {
+  try { FX_PREV.clear(); } catch (e) {}
+  const deck = [];
+  for (const s of SUITS) for (const r of BJ_RANKS) deck.push({r, s});
+  bj = {deck: shuffle(deck), p: [], y: [], over: false};
+  bj.p.push(bj.deck.pop(), bj.deck.pop()); bj.y.push(bj.deck.pop(), bj.deck.pop());
+  say("bjSay", ["раздаю, зай 😏", "ну давай, удиви меня", "посмотрим, кто кого 🃏", "только не плачь, если проиграешь 😌"]);
+  if (bjVal(bj.p) === 21) return bjEnd();
+  bjRender();
+}
+function bjRender() {
+  $("bjP").innerHTML = bj.p.map(c => cardHTML(c)).join("");
+  $("bjY").innerHTML = bj.y.map((c, i) => cardHTML(i === 1 && !bj.over ? null : c)).join("");
+  $("bjPS").textContent = "· " + bjVal(bj.p);
+  $("bjYS").textContent = bj.over ? "· " + bjVal(bj.y) : "";
+  $("bjHit").disabled = $("bjStand").disabled = bj.over;
+  [$("bjW").textContent, $("bjL").textContent, $("bjD").textContent] = SCORE.bj;
+}
+$("bjHit").onclick = () => {
+  if (bj.busy || bj.over) return;
+  haptic(); bj.p.push(bj.deck.pop());
+  const v = bjVal(bj.p);
+  if (v > 21) return bjEnd();
+  if (v === 21) return bjEnd();
+  say("bjSay", ["рискуешь 👀", "ещё одну? смелый", "хмм…", "давай-давай 😏"]);
+  bjRender();
+};
+$("bjStand").onclick = () => { if (bj.over) return; haptic(); bjEnd(); };
+$("bjNew").onclick = () => { if (bj.busy) return; haptic(); bjNew(); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function bjEnd() {
+  if (bj.busy) return;
+  bj.busy = true;
+  const pv = bjVal(bj.p);
+  bj.over = true; bjRender();             // переворачиваем её закрытую карту
+  if (pv <= 21) {
+    await sleep(650);
+    while (bjVal(bj.y) < 17) { bj.y.push(bj.deck.pop()); bjRender(); haptic(); await sleep(600); }
+  }
+  bj.busy = false;
+  const yv = bjVal(bj.y);
+  let res;
+  if (pv > 21) res = "lose";
+  else if (yv > 21 || pv > yv) res = "win";
+  else if (pv < yv) res = "lose";
+  else res = "draw";
+  if (res === "win") { SCORE.bj[0]++; say("bjSay", ["ну ладно, ты выиграл 🙄", "повезло тебе, зай 😤", "эй, так нечестно 😭", "ок, этот раунд твой 🫶"]); haptic("heavy"); }
+  if (res === "lose") { SCORE.bj[1]++; say("bjSay", pv > 21 ? ["перебор, зай 😂", "ахах, перебрал 😏", "жадность фраера сгубила 🤭"] : ["я выиграла 😌", "учись, пока я жива 😏", "моя победа, целуй 😘"]); }
+  if (res === "draw") { SCORE.bj[2]++; say("bjSay", ["ничья, мы идеальная пара 🥰", "поровну, как и должно быть 😌"]); }
+  bjRender(); fx(res, "g-bj", pv > 21 ? "Перебор 💥" : null);
+}
+
+// ================= КРЕСТИКИ-НОЛИКИ =================
+let tb = [], tOver = false;
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const tWin = b => { for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return b.every(Boolean) ? "draw" : null; };
+function tNew() {
+  try { FX_PREV.clear(); } catch (e) {}
+  tb = Array(9).fill(""); tOver = false;
+  say("tSay", ["ты крестики, я нолики. ходи 😏", "давай, начинай, зай", "ну попробуй меня обыграть"]);
+  tRender();
+}
+function tRender() {
+  $("tBoard").innerHTML = tb.map((v, i) => `<button data-i="${i}" class="${v === "X" ? "x" : v === "O" ? "o" : ""}" ${v || tOver ? "disabled" : ""}>${v === "X" ? "✕" : v === "O" ? "○" : ""}</button>`).join("");
+  $("tBoard").querySelectorAll("button").forEach(b => b.onclick = () => tMove(+b.dataset.i));
+  [$("tW").textContent, $("tL").textContent, $("tD").textContent] = SCORE.ttt;
+}
+function minimax(b, who) {
+  const w = tWin(b);
+  if (w === "O") return {s: 1}; if (w === "X") return {s: -1}; if (w === "draw") return {s: 0};
+  let best = {s: who === "O" ? -2 : 2};
+  b.forEach((v, i) => {
+    if (v) return;
+    b[i] = who; const r = minimax(b, who === "O" ? "X" : "O"); b[i] = "";
+    if ((who === "O" && r.s > best.s) || (who === "X" && r.s < best.s)) best = {s: r.s, i};
+  });
+  return best;
+}
+function tMove(i) {
+  if (tOver || tb[i]) return;
+  haptic(); tb[i] = "X";
+  if (tFinish()) return;
+  const free = tb.map((v, k) => v ? -1 : k).filter(k => k >= 0);
+  // Юки играет сильно, но иногда ошибается (иначе выиграть невозможно)
+  const j = Math.random() < 0.25 ? rnd(free) : minimax(tb.slice(), "O").i;
+  tb[j] = "O";
+  if (!tFinish()) { say("tSay", ["твой ход 😏", "хм, а так?", "думаешь, я не вижу? 👀", "ходи, зай"]); tRender(); }
+}
+function tFinish() {
+  const w = tWin(tb);
+  if (!w) return false;
+  tOver = true;
+  if (w === "X") { SCORE.ttt[0]++; say("tSay", ["ну ты и хитрый 😤", "ладно, победил… поцелуй за мной 😘", "я поддалась, если что 🙄"]); haptic("heavy"); }
+  if (w === "O") { SCORE.ttt[1]++; say("tSay", ["три в ряд, я выиграла 😌", "лёгкая победа 😏", "не грусти, зай 🫶"]); }
+  if (w === "draw") { SCORE.ttt[2]++; say("tSay", ["ничья! мы на одной волне 🥰", "никто не победил, значит оба молодцы"]); }
+  tRender();
+  for (const L of LINES) if (tb[L[0]] && tb[L[0]] === tb[L[1]] && tb[L[0]] === tb[L[2]]) L.forEach(k => $("tBoard").children[k].classList.add("win"));
+  fx(w === "X" ? "win" : w === "O" ? "lose" : "draw", "g-ttt"); return true;
+}
+$("tNew").onclick = () => { haptic(); tNew(); };
+
+// ================= МОРСКОЙ БОЙ =================
+const N = 8, FLEET = [4, 3, 2, 2, 1, 1];
+let bs = {};
+function placeFleet() {
+  for (let tries = 0; tries < 500; tries++) {
+    const g = Array(N * N).fill(0), ships = [];
+    let ok = true;
+    for (const len of FLEET) {
+      let placed = false;
+      for (let t = 0; t < 200 && !placed; t++) {
+        const hor = Math.random() < 0.5, r = Math.floor(Math.random() * (hor ? N : N - len + 1)), c = Math.floor(Math.random() * (hor ? N - len + 1 : N));
+        const cells = []; for (let k = 0; k < len; k++) cells.push((r + (hor ? 0 : k)) * N + c + (hor ? k : 0));
+        const clear = cells.every(x => { const xr = Math.floor(x / N), xc = x % N;
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = xr + dr, cc = xc + dc;
+            if (rr >= 0 && rr < N && cc >= 0 && cc < N && g[rr * N + cc]) return false; } return true; });
+        if (clear) { const id = ships.length + 1; cells.forEach(x => g[x] = id); ships.push({cells, hits: 0}); placed = true; }
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) return {g, ships};
+  }
+}
+function bsNew() {
+  try { FX_PREV.clear(); } catch (e) {}
+  const me = placeFleet(), en = placeFleet();
+  bs = {me, en, myShots: Array(N * N).fill(0), enShots: Array(N * N).fill(0), over: false, started: false, targets: []};
+  say("bsSay", ["расставила корабли. стреляй первым 😏", "мой флот готов, не промахнись 🚢", "ну давай, адмирал"]);
+  bsRender();
+}
+function bsRender() {
+  const cell = (grid, shots, i, showShips) => {
+    const s = shots[i], id = grid.g[i];
+    if (s === 2) return grid.ships[id - 1].hits >= grid.ships[id - 1].cells.length ? "sunk" : "hit";
+    if (s === 1) return "miss";
+    return showShips && id ? "ship" : "";
+  };
+  $("bsE").style.gridTemplateColumns = $("bsM").style.gridTemplateColumns = `repeat(${N},1fr)`;
+  $("bsE").innerHTML = [...Array(N * N)].map((_, i) => `<div data-i="${i}" class="${cell(bs.en, bs.myShots, i, bs.over)}"></div>`).join("");
+  $("bsM").innerHTML = [...Array(N * N)].map((_, i) => `<div class="${cell(bs.me, bs.enShots, i, true)}"></div>`).join("");
+  $("bsE").querySelectorAll("div").forEach(d => d.onclick = () => bsShoot(+d.dataset.i));
+  $("bsShuffle").disabled = bs.started;
+  [$("bsW").textContent, $("bsL").textContent] = SCORE.bs;
+}
+function fire(grid, shots, i) { // 0 мимо, 1 ранил, 2 убил
+  if (!grid.g[i]) { shots[i] = 1; return 0; }
+  shots[i] = 2; const sh = grid.ships[grid.g[i] - 1]; sh.hits++;
+  if (sh.hits >= sh.cells.length) { // обводим потопленный
+    sh.cells.forEach(x => { const r = Math.floor(x / N), c = x % N;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N && !shots[rr * N + cc]) shots[rr * N + cc] = 1; } });
+    return 2;
+  }
+  return 1;
+}
+const allSunk = g => g.ships.every(s => s.hits >= s.cells.length);
+function bsShoot(i) {
+  if (bs.over || bs.myShots[i]) return;
+  bs.started = true; haptic();
+  const r = fire(bs.en, bs.myShots, i);
+  if (allSunk(bs.en)) { bs.over = true; SCORE.bs[0]++; say("bsSay", ["ты потопил весь мой флот 😭 ладно, победил", "адмирал Никита, я сдаюсь 🏳️🫶"]); haptic("heavy"); bsRender(); return fx("win", "g-bs"); }
+  if (r) { say("bsSay", r === 2 ? ["потопил 😤", "эй, это был мой любимый корабль 😭"] : ["ранил 😳", "попал… ну и ладно"]); return bsRender(); }
+  say("bsSay", ["мимо 😏", "промазал, зай", "холодно ❄️"]);
+  bsRender();
+  setTimeout(yukiTurn, 550);
+}
+function yukiTurn() {
+  if (bs.over) return;
+  let i;
+  bs.targets = bs.targets.filter(x => !bs.enShots[x]);
+  if (bs.targets.length) i = bs.targets.shift();
+  else { const free = bs.enShots.map((v, k) => v ? -1 : k).filter(k => k >= 0 && ((Math.floor(k / N) + k) % 2 === 0)); i = rnd(free.length ? free : bs.enShots.map((v, k) => v ? -1 : k).filter(k => k >= 0)); }
+  const r = fire(bs.me, bs.enShots, i);
+  if (r === 1) { const rr = Math.floor(i / N), cc = i % N;
+    [[rr - 1, cc], [rr + 1, cc], [rr, cc - 1], [rr, cc + 1]].forEach(([a, b]) => { if (a >= 0 && a < N && b >= 0 && b < N && !bs.enShots[a * N + b]) bs.targets.push(a * N + b); }); }
+  if (r === 2) bs.targets = [];
+  if (allSunk(bs.me)) { bs.over = true; SCORE.bs[1]++; say("bsSay", ["весь твой флот на дне 😌 я победила", "ахах, адмирал, ты утонул 🫧"]); bsRender(); return fx("lose", "g-bs"); }
+  if (r) { say("bsSay", r === 2 ? ["потопила 😏", "буль-буль 🫧"] : ["попала 😈", "ранила, сейчас добью"]); bsRender(); return setTimeout(yukiTurn, 650); }
+  say("bsSay", ["я промахнулась… твой ход", "мимо, стреляй"]);
+  bsRender();
+}
+$("bsShuffle").onclick = () => { if (!bs.started) { bs.me = placeFleet(); bsRender(); } };
+$("bsNew").onclick = () => { haptic(); bsNew(); };
+
+// ================= ДУРАК (подкидной, 1 на 1) =================
+const DK_RANKS = ["6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+const rv = c => DK_RANKS.indexOf(c.r);
+let dk = {};
+function dkNew() {
+  try { FX_PREV.clear(); } catch (e) {}
+  const deck = [];
+  for (const s of SUITS) for (const r of DK_RANKS) deck.push({r, s});
+  shuffle(deck);
+  const p = deck.splice(0, 6), y = deck.splice(0, 6);
+  const trumpCard = deck.shift(); deck.push(trumpCard); // козырь — последняя карта колоды
+  dk = {deck, p, y, trump: trumpCard.s, trumpCard, table: [], attacker: null, over: false, sel: null, out: 0};
+  // первым ходит тот, у кого младший козырь
+  const lowT = h => Math.min(...h.filter(c => c.s === dk.trump).map(rv), 99);
+  dk.attacker = lowT(p) <= lowT(y) ? "p" : "y";
+  sortHand(dk.p);
+  say("dkSay", dk.attacker === "p" ? ["у тебя младший козырь, ходи 😏", "твой ход, зай"] : ["я хожу первая 😌", "мой ход, держись"]);
+  dkRender();
+  if (dk.attacker === "y") setTimeout(yAttack, 700);
+}
+function sortHand(h) { h.sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || rv(a) - rv(b)); }
+const beats = (a, d) => (d.s === a.s && rv(d) > rv(a)) || (d.s === dk.trump && a.s !== dk.trump);
+const tableRanks = () => new Set(dk.table.flatMap(p => [p.a.r, p.d && p.d.r].filter(Boolean)));
+const unbeaten = () => dk.table.findIndex(p => !p.d);
+const toBito = () => { dk.out += dk.table.reduce((n, p) => n + 1 + (p.d ? 1 : 0), 0); dk.table = []; };
+function canThrow(card, defHand) {
+  const maxCards = Math.min(6, defHand.length + dk.table.filter(p => !p.d).length);
+  if (dk.table.filter(p => !p.d).length >= defHand.length) return false;
+  if (dk.table.length >= 6) return false;
+  return dk.table.length === 0 || tableRanks().has(card.r);
+}
+function dkRender() {
+  $("dkTrump").innerHTML = cardHTML(dk.trumpCard, "trump");
+  $("dkDeck").textContent = dk.deck.length;
+  $("dkYN").textContent = dk.y.length;
+  $("dkY").innerHTML = dk.y.map(() => `<div class="c back-c" data-k="back" style="width:22px;height:32px"></div>`).join("");
+  $("dkTable").innerHTML = dk.table.map(p => `<div class="pair">${cardHTML(p.a)}${p.d ? cardHTML(p.d) : ""}</div>`).join("") || `<span class="muted">пусто</span>`;
+  const myTurnAttack = dk.attacker === "p" && !dk.over;
+  const myTurnDefend = dk.attacker === "y" && !dk.over && unbeaten() >= 0;
+  $("dkRole").textContent = dk.over ? "" : myTurnAttack ? "· ты ходишь/подкидываешь" : myTurnDefend ? "· ты отбиваешься" : "· ждём Юки";
+  $("dkP").innerHTML = dk.p.map((c, i) => {
+    let cls = c.s === dk.trump ? "trump" : "";
+    if (myTurnAttack && canThrow(c, dk.y)) cls += " can";
+    if (myTurnDefend && beats(dk.table[unbeaten()].a, c)) cls += " can";
+    return `<div data-i="${i}" data-k="${c.r}${c.s}" class="c ${RED(c.s) ? "red" : ""} ${cls}"><span>${c.r}</span><span class="s">${c.s}</span></div>`;
+  }).join("");
+  $("dkP").querySelectorAll(".c").forEach(el => el.onclick = () => pPlay(+el.dataset.i));
+  $("dkBito").disabled = !(myTurnAttack && dk.table.length && unbeaten() < 0);
+  $("dkTake").disabled = !myTurnDefend;
+  [$("dkW").textContent, $("dkL").textContent] = SCORE.durak;
+}
+function pPlay(i) {
+  if (dk.over) return;
+  const c = dk.p[i];
+  if (dk.attacker === "p") {
+    if (!canThrow(c, dk.y)) { say("dkSay", ["такой нельзя подкинуть 🙃", "только того же достоинства, зай"]); return; }
+    haptic(); dk.p.splice(i, 1); dk.table.push({a: c, d: null}); dkRender();
+    setTimeout(yDefend, 600);
+  } else {
+    const u = unbeaten();
+    if (u < 0) return;
+    if (!beats(dk.table[u].a, c)) { say("dkSay", ["этой не побьёшь 😏", "старше надо или козырем"]); return; }
+    haptic(); dk.p.splice(i, 1); dk.table[u].d = c; dkRender();
+    if (checkEnd()) return;
+    setTimeout(yThrowOrBito, 600);
+  }
+}
+// --- Юки атакует
+function yAttack() {
+  if (dk.over) return;
+  const opts = dk.y.filter(c => canThrow(c, dk.p));
+  if (!opts.length) return;
+  opts.sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || rv(a) - rv(b));
+  const c = opts[0];
+  dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null});
+  say("dkSay", ["держи 😏", "отбивайся, зай", "а вот так?", "ну-ка"]);
+  dkRender();
+}
+// --- Юки защищается
+function yDefend() {
+  if (dk.over) return;
+  const u = unbeaten(); if (u < 0) return;
+  const att = dk.table[u].a;
+  const opts = dk.y.filter(c => beats(att, c)).sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || rv(a) - rv(b));
+  const cheap = opts.filter(c => !(c.s === dk.trump && rv(c) >= 5 && dk.deck.length > 6)); // не тратит старшие козыри рано
+  const pick = cheap[0] || opts[0];
+  if (!pick) {
+    say("dkSay", ["беру… 😤", "ладно, забираю", "ну и ладно, беру 🙄"]);
+    dk.y.push(...dk.table.flatMap(p => [p.a, p.d].filter(Boolean))); dk.table = [];
+    refill("p"); dkRender(); checkEnd(); return; // атакующий остаётся тот же — ты
+  }
+  dk.y.splice(dk.y.indexOf(pick), 1); dk.table[u].d = pick;
+  say("dkSay", ["бью 😌", "отбила", "легко 😏", "мимо, зай"]);
+  dkRender(); checkEnd();
+}
+// --- Юки подкидывает или говорит «бито» (ты защищаешься)
+function yThrowOrBito() {
+  if (dk.over) return;
+  const ranks = tableRanks();
+  const opts = dk.y.filter(c => ranks.has(c.r) && canThrow(c, dk.p) && c.s !== dk.trump).sort((a, b) => rv(a) - rv(b));
+  if (opts.length && rv(opts[0]) < 6) {
+    const c = opts[0]; dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null});
+    say("dkSay", ["подкину 😈", "и вот это ещё", "держи ещё"]); dkRender(); return;
+  }
+  say("dkSay", ["бито, твой ход 🫶", "ладно, бито", "отбился, молодец 😌"]);
+  toBito(); refill("y"); dk.attacker = "p"; dkRender(); checkEnd();
+}
+// --- ты говоришь «бито» (Юки отбилась)
+$("dkBito").onclick = () => {
+  haptic(); toBito(); refill("p"); dk.attacker = "y"; dkRender();
+  if (!checkEnd()) setTimeout(yAttack, 600);
+};
+// --- ты берёшь
+$("dkTake").onclick = () => {
+  haptic();
+  // перед тем как ты заберёшь, Юки может подкинуть ещё
+  const ranks = tableRanks();
+  let extra = dk.y.filter(c => ranks.has(c.r) && c.s !== dk.trump).sort((a, b) => rv(a) - rv(b));
+  const room = Math.min(6 - dk.table.length, dk.p.length - dk.table.filter(p => !p.d).length);
+  extra = extra.slice(0, Math.max(0, room));
+  extra.forEach(c => { dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null}); });
+  dk.p.push(...dk.table.flatMap(p => [p.a, p.d].filter(Boolean))); dk.table = [];
+  sortHand(dk.p);
+  say("dkSay", extra.length ? ["забирай, и это тоже 😏", "на, держи ещё на память 😘"] : ["бери-бери 😌", "ахах, забирай"]);
+  refill("y"); dkRender();
+  if (!checkEnd()) setTimeout(yAttack, 700);
+};
+function refill(first) {
+  const order = first === "p" ? ["p", "y"] : ["y", "p"];
+  for (const who of order) while (dk[who].length < 6 && dk.deck.length) dk[who].push(dk.deck.shift());
+  sortHand(dk.p);
+}
+function checkEnd() {
+  if (dk.deck.length) return false;
+  const pe = dk.p.length === 0, ye = dk.y.length === 0;
+  if (!pe && !ye) return false;
+  if (dk.table.some(p => !p.d)) return false; // ещё идёт розыгрыш
+  dk.over = true;
+  if (pe && ye) say("dkSay", ["ничья! никто не дурак 🥰"]);
+  else if (pe) { SCORE.durak[0]++; say("dkSay", ["ты вышел… значит я дурочка 😭", "ладно, ты победил, но я отыграюсь 😤"]); haptic("heavy"); }
+  else { SCORE.durak[1]++; say("dkSay", ["я вышла! ты дурачок 😘", "дурак, но любимый 🫶"]); }
+  dkRender(); fx(pe && ye ? "draw" : pe ? "win" : "lose", "g-durak"); return true;
+}
+$("dkNew").onclick = () => { haptic(); dkNew(); };
+
+// ================= АНИМАЦИИ =================
+function fx(res, gameId, text) {
+  document.getElementById("banner")?.remove();
+  const b = document.createElement("div"); b.id = "banner";
+  b.textContent = text || {win: "Победа! 🏆", lose: "Юки победила 😏", draw: "Ничья 🤝"}[res];
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1700);
+  const g = $(gameId);
+  if (res === "win") {
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElement("div"); c.className = "confetti";
+      c.textContent = rnd(["🎉", "✨", "💖", "⭐", "🎊", "💜"]);
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = 1.6 + Math.random() * 1.4 + "s";
+      c.style.animationDelay = Math.random() * .4 + "s";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 3600);
+    }
+    g && (g.classList.remove("a-glow"), void g.offsetWidth, g.classList.add("a-glow"));
+  } else if (res === "lose" && g) {
+    g.classList.remove("a-shake"); void g.offsetWidth; g.classList.add("a-shake"); haptic("heavy");
+  }
+}
+// Следит за перерисовкой игр и анимирует только то, что появилось/изменилось.
+const FX_PREV = new Map();
+(() => {
+  const prev = FX_PREV;
+  const CARD_BOXES = ["bjP", "bjY", "dkP", "dkY", "dkTable"], CELL_BOXES = ["tBoard", "bsE", "bsM"];
+  const snapCards = el => [...el.querySelectorAll(".c")].map(c => c.dataset.k || "?");
+  function animate(id) {
+    const el = $(id); if (!el) return;
+    if (CARD_BOXES.includes(id)) {
+      const now = snapCards(el), old = prev.get(id) || [];
+      const pool = {}; old.forEach(k => pool[k] = (pool[k] || 0) + 1);
+      let n = 0;
+      [...el.querySelectorAll(".c")].forEach((c, i) => {
+        const k = now[i];
+        if (pool[k] > 0) { pool[k]--; return; }
+        const cls = old[i] === "back" && k !== "back" ? "a-flip" : "a-deal";
+        c.classList.add(cls); c.style.animationDelay = (cls === "a-deal" ? n++ * 110 : 0) + "ms";
+      });
+      prev.set(id, now);
+    } else {
+      const kids = [...el.children], now = kids.map(d => d.className + "|" + d.textContent), old = prev.get(id) || [];
+      if (old.length === now.length) kids.forEach((d, i) => {
+        if (now[i] === old[i]) return;
+        const c = d.className;
+        d.classList.add(/hit|sunk/.test(c) ? "a-boom" : /miss/.test(c) ? "a-splash" : "a-pop");
+      });
+      prev.set(id, now);
+    }
+  }
+  const obs = new MutationObserver(ms => new Set(ms.map(m => m.target.id)).forEach(id => id && animate(id)));
+  [...CARD_BOXES, ...CELL_BOXES].forEach(id => $(id) && obs.observe($(id), {childList: true}));
+})();
+
+loadData().then(d => {
+  D = d || {};
+  schW = String(D.week || "1");
+  renderProfile();
+  renderSchedule();
+});
+renderProfile();
+renderSchedule();
+</script>
+</body>
+</html>
