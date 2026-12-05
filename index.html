@@ -28,7 +28,7 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px}
   .act b{font-size:20px}
-  nav{position:fixed;left:0;right:0;bottom:0;background:#0f0c14ee;backdrop-filter:blur(10px);display:flex;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  nav{z-index:30;position:fixed;left:0;right:0;bottom:0;background:#0f0c14ee;backdrop-filter:blur(10px);display:flex;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   nav button{flex:1;background:none;padding:6px 2px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
   nav button span{font-size:20px}
   nav button.on{color:var(--accent)}
@@ -96,6 +96,101 @@
   .tabs button.on{background:var(--accent);color:#fff}
   .center{text-align:center}
   .muted{color:var(--muted)}
+  /* ====== игровые столы ====== */
+  .gcard{padding:2px 0 10px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 8px}
+  .topbar .back{margin:0}
+  .scorechip{background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:#e9dcff;box-shadow:inset 0 0 0 1px var(--line)}
+  .felt{position:relative;border-radius:24px;padding:14px 10px;overflow:hidden;
+    background:radial-gradient(130% 85% at 50% 0%,#47236e 0%,#2e1650 42%,#1c0f31 100%);
+    box-shadow:inset 0 0 0 2px #c9a44c66,inset 0 0 50px #000a,0 10px 28px #0008}
+  .felt::before{content:"";position:absolute;inset:7px;border-radius:18px;border:1px dashed #c9a44c40;pointer-events:none}
+  .arc{text-align:center;color:#d9b65f;font-weight:800;font-size:12px;letter-spacing:3px;opacity:.8;margin:8px 0 2px}
+  .arc-sub{text-align:center;color:#d9b65f99;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+  .seatname{display:flex;justify-content:center;gap:6px;align-items:center;color:#e7dcf7cc;font-size:12px;margin:4px 0}
+  .val{background:#000a;color:#fff;border-radius:999px;padding:2px 9px;font-weight:800;font-size:13px;min-width:28px;text-align:center}
+  .val:empty{display:none}
+  .hand{justify-content:center;min-height:82px;flex-wrap:nowrap}
+  .hand .c+.c{margin-left:-20px}
+  /* карты */
+  .c{position:relative;width:54px;height:78px;border-radius:9px;background:linear-gradient(160deg,#ffffff,#efe9f6);color:#1d1626;
+     box-shadow:0 4px 10px #0008,inset 0 0 0 1px #00000014;flex:none;font-weight:800;padding:0;display:block}
+  .c .tl,.c .br{position:absolute;font-size:14px;line-height:1;text-align:center}
+  .c .tl{left:5px;top:5px} .c .br{right:5px;bottom:5px;transform:rotate(180deg)}
+  .c .tl i,.c .br i{display:block;font-style:normal;font-size:12px;margin-top:1px}
+  .c .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:27px}
+  .c.red{color:#d42a4a}
+  .c.back-c{background:radial-gradient(circle at 50% 50%,#ff6fae66,transparent 55%),repeating-linear-gradient(45deg,#ffffff12 0 5px,transparent 5px 10px),linear-gradient(160deg,#6a33a8,#3d1d6b);
+     box-shadow:0 4px 10px #0008,inset 0 0 0 3px #f3eefa}
+  .c.back-c::after{content:"Ю";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffd1e6;font-size:20px;font-weight:900;opacity:.9}
+  .c.mini{width:30px;height:44px;border-radius:6px}
+  .c.mini::after{display:none}
+  .c.trump{box-shadow:0 0 0 2px #e8c45a,0 4px 10px #0008}
+  /* блэкджек */
+  .betspot{height:54px;display:flex;justify-content:center;align-items:center;margin:6px auto;width:80px;border-radius:50%;border:2px solid #d9b65f55}
+  .chipstack{position:relative;width:44px;height:44px}
+  .chip{width:44px;height:44px;border-radius:50%;font-weight:800;font-size:13px;color:#fff;padding:0;flex:none;
+    border:4px dashed #ffffffcc;box-shadow:0 3px 8px #0008,inset 0 0 0 3px #0003}
+  .chipstack .chip{position:absolute;left:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+  .chip[data-v="10"]{background:#3b82f6} .chip[data-v="25"]{background:#16a34a} .chip[data-v="50"]{background:#dc2626} .chip[data-v="100"]{background:#111;border-color:#e8c45a}
+  .chips{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0}
+  .bank{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px}
+  .bank b{color:var(--text)}
+  .btnrow{display:flex;gap:8px;margin-top:10px}
+  .btnrow button{flex:1}
+  /* дурак */
+  .seg{display:flex;background:var(--card);border-radius:12px;padding:3px;margin-bottom:8px;box-shadow:inset 0 0 0 1px var(--line)}
+  .seg button{flex:1;background:none;padding:8px;font-size:13px;color:var(--muted)}
+  .seg button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700}
+  .opp{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px}
+  .opp .fan{display:flex}
+  .opp .fan .c+.c{margin-left:-16px}
+  .cnt{background:#000a;border-radius:999px;padding:2px 8px;font-size:12px;color:#fff}
+  .dkmid{display:flex;gap:10px;align-items:center;margin:10px 0;min-height:110px}
+  .deckpile{position:relative;width:70px;height:86px;flex:none}
+  .deckpile .trumpcard{position:absolute;left:24px;top:4px;transform:rotate(90deg)}
+  .deckpile .stack{position:absolute;left:0;top:4px}
+  .deckpile .stack .c{position:absolute}
+  .deckpile .left{position:absolute;bottom:-12px;left:0;width:70px;text-align:center;font-size:11px;color:#e7dcf7aa}
+  .pairs{flex:1;display:flex;flex-wrap:wrap;gap:8px;min-height:90px;align-items:center;justify-content:center}
+  .pair{position:relative;width:66px;height:94px}
+  .pair .c{position:absolute;left:0;top:0}
+  .pair .c+.c{left:12px;top:14px;transform:rotate(8deg)}
+  .empty-table{color:#e7dcf766;font-size:13px}
+  .role{text-align:center;font-size:12px;color:#d9b65f;letter-spacing:.5px}
+  .myhand{display:flex;justify-content:center;padding:14px 4px 4px;overflow-x:auto;min-height:98px}
+  .myhand .c{transition:transform .15s,box-shadow .15s}
+  .myhand .c+.c{margin-left:-14px}
+  .myhand .c.can{transform:translateY(-10px);box-shadow:0 0 0 2px var(--good),0 6px 14px #0009}
+  .myhand .c.tr{transform:translateY(-10px);box-shadow:0 0 0 2px #e8c45a,0 6px 14px #0009}
+  .myhand .c.tr::before{content:"↪";position:absolute;top:-16px;left:50%;transform:translateX(-50%);color:#e8c45a;font-size:13px}
+  .myhand .c.dim{filter:brightness(.82)}
+  /* морской бой */
+  .sea{border-radius:20px;padding:10px;background:radial-gradient(120% 100% at 50% 0%,#24306e,#151a45 60%,#100d2b);box-shadow:inset 0 0 0 1px #8fa8ff2a,0 8px 22px #0007}
+  .seahead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cfd8ff;margin-bottom:6px}
+  .fleet{display:flex;gap:6px;align-items:center}
+  .fleet span{display:flex;gap:1px}
+  .fleet span i{width:6px;height:9px;border-radius:2px;background:#aab3cc}
+  .fleet span.dead i{background:#ff6b6b66}
+  .bwrap{display:grid;grid-template-columns:16px 1fr;gap:3px}
+  .blab{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;font-size:10px;color:#8fa0d8;text-align:center}
+  .blab.v{grid-template-columns:1fr;grid-auto-rows:1fr;align-items:center}
+  .bgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+  .bgrid div{aspect-ratio:1;position:relative;border-radius:4px;background:linear-gradient(160deg,#2a3a82aa,#1b2560aa);box-shadow:inset 0 0 0 1px #9fb4ff18}
+  .bgrid.enemy div{cursor:pointer}
+  .bgrid.enemy div:active{background:#3a4ca0}
+  .bgrid i.hull{position:absolute;background:linear-gradient(180deg,#c3c9d8,#7d8599 55%,#5b6274);box-shadow:inset 0 1px 0 #ffffff88}
+  .bgrid .h i.hull{top:20%;bottom:20%;left:-2px;right:-2px}
+  .bgrid .v i.hull{left:20%;right:20%;top:-2px;bottom:-2px;background:linear-gradient(90deg,#c3c9d8,#7d8599 55%,#5b6274)}
+  .bgrid .h.st i.hull{left:14%;border-radius:50% 2px 2px 50%}
+  .bgrid .h.en i.hull{right:12%;border-radius:2px 6px 6px 2px}
+  .bgrid .v.st i.hull{top:14%;border-radius:50% 50% 2px 2px}
+  .bgrid .v.en i.hull{bottom:12%;border-radius:2px 2px 6px 6px}
+  .bgrid .one i.hull{inset:18%;border-radius:40%}
+  .bgrid .sunk i.hull{background:linear-gradient(180deg,#5a3a3a,#2d1b1b);opacity:.9}
+  .bgrid b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:2}
+  .bgrid .miss::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#9fb4ffcc;box-shadow:0 0 0 3px #9fb4ff22}
+  .sea.small .bwrap{max-width:270px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -183,47 +278,60 @@
     <div id="gameMenu" class="card gamelist">
       <h2>Сыграть с Юки</h2>
       <button data-game="bj">🃏 Блэкджек <span class="muted">21 очко</span></button>
-      <button data-game="durak">♠️ Дурак <span class="muted">подкидной</span></button>
+      <button data-game="durak">♠️ Дурак <span class="muted">подкидной / переводной</span></button>
       <button data-game="ttt">❌ Крестики-нолики <span class="muted">3×3</span></button>
       <button data-game="bs">🚢 Морской бой <span class="muted">8×8</span></button>
       <p class="sub">Сыграй сколько хочешь, а потом нажми «Рассказать Юки» — она узнает счёт и отреагирует.</p>
     </div>
 
     <!-- Блэкджек -->
-    <div id="g-bj" class="card hidden">
-      <button class="back" data-back>← к играм</button>
-      <div class="score"><span>Ты: <b id="bjW">0</b></span><span>Юки: <b id="bjL">0</b></span><span>Ничьи: <b id="bjD">0</b></span></div>
-      <div class="label">Юки <span id="bjYS"></span></div>
-      <div class="cards" id="bjY"></div>
-      <div class="label">Ты <span id="bjPS"></span></div>
-      <div class="cards" id="bjP"></div>
-      <div class="yuki-say" id="bjSay"></div>
-      <div class="row">
-        <button class="primary" id="bjHit" style="flex:1">Ещё</button>
-        <button id="bjStand" style="flex:1">Хватит</button>
-        <button id="bjNew" style="flex:1">Новая раздача</button>
+    <div id="g-bj" class="gcard hidden">
+      <div class="topbar"><button class="back" data-back>← к играм</button><span class="scorechip">ты <b id="bjW">0</b> : <b id="bjL">0</b> Юки · 🤝 <b id="bjD">0</b></span></div>
+      <div class="felt">
+        <div class="seatname">Юки · дилер <span class="val" id="bjYS"></span></div>
+        <div class="cards hand" id="bjY"></div>
+        <div class="arc">BLACKJACK ПЛАТИТ 3 К 2</div>
+        <div class="arc-sub">дилер добирает до 16 · стоит на 17</div>
+        <div class="betspot" id="bjSpot"></div>
+        <div class="cards hand" id="bjP"></div>
+        <div class="seatname">Ты <span class="val" id="bjPS"></span></div>
       </div>
+      <div class="yuki-say" id="bjSay"></div>
+      <div id="bjBetUI">
+        <div class="chips">
+          <button class="chip" data-v="10">10</button><button class="chip" data-v="25">25</button>
+          <button class="chip" data-v="50">50</button><button class="chip" data-v="100">100</button>
+          <button id="bjClear" style="padding:10px 12px">✕</button>
+        </div>
+        <button class="primary" id="bjDeal" style="width:100%">Раздать</button>
+      </div>
+      <div id="bjPlayUI" class="btnrow hidden">
+        <button class="primary" id="bjHit">Ещё</button>
+        <button id="bjStand">Хватит</button>
+        <button id="bjDouble">Удвоить</button>
+      </div>
+      <div class="bank"><span>Банк: <b id="bjBank">1000</b> 💎</span><span>Ставка: <b id="bjBet">0</b></span></div>
       <button class="primary" style="width:100%;margin-top:10px" data-report="bj">Рассказать Юки 💌</button>
     </div>
 
     <!-- Дурак -->
-    <div id="g-durak" class="card hidden">
-      <button class="back" data-back>← к играм</button>
-      <div class="score"><span>Ты: <b id="dkW">0</b></span><span>Юки: <b id="dkL">0</b></span><span>Колода: <b id="dkDeck">0</b></span></div>
-      <div class="row" style="align-items:center;gap:8px">
-        <span class="label" style="margin:0">Козырь:</span><div id="dkTrump"></div>
-        <span class="label" style="margin:0">У Юки: <b id="dkYN">0</b> карт</span>
+    <div id="g-durak" class="gcard hidden">
+      <div class="topbar"><button class="back" data-back>← к играм</button><span class="scorechip">ты <b id="dkW">0</b> : <b id="dkL">0</b> Юки</span></div>
+      <div class="seg" id="dkMode"><button data-mode="podkid">Подкидной</button><button data-mode="perevod">Переводной</button></div>
+      <div class="felt">
+        <div class="opp"><div class="fan" id="dkY"></div><span class="cnt" id="dkYN">0</span></div>
+        <div class="dkmid">
+          <div class="deckpile"><div class="trumpcard" id="dkTrump"></div><div class="stack" id="dkStack"></div><div class="left"><span id="dkDeck">0</span> в колоде</div></div>
+          <div class="pairs" id="dkTable"></div>
+        </div>
+        <div class="role" id="dkRole"></div>
       </div>
-      <div class="cards" id="dkY" style="min-height:40px"></div>
-      <div class="label">Стол</div>
-      <div class="pairs" id="dkTable"></div>
       <div class="yuki-say" id="dkSay"></div>
-      <div class="label">Твои карты <span id="dkRole"></span></div>
-      <div class="cards" id="dkP"></div>
-      <div class="row" style="margin-top:8px">
-        <button class="primary" id="dkBito" style="flex:1">Бито</button>
-        <button id="dkTake" style="flex:1">Беру</button>
-        <button id="dkNew" style="flex:1">Новая игра</button>
+      <div class="myhand" id="dkP"></div>
+      <div class="btnrow">
+        <button class="primary" id="dkBito">Бито</button>
+        <button id="dkTake">Беру</button>
+        <button id="dkNew">Новая игра</button>
       </div>
       <button class="primary" style="width:100%;margin-top:10px" data-report="durak">Рассказать Юки 💌</button>
     </div>
@@ -239,17 +347,20 @@
     </div>
 
     <!-- Морской бой -->
-    <div id="g-bs" class="card hidden">
-      <button class="back" data-back>← к играм</button>
-      <div class="score"><span>Ты: <b id="bsW">0</b></span><span>Юки: <b id="bsL">0</b></span></div>
-      <div class="label">Поле Юки — стреляй</div>
-      <div class="bs enemy" id="bsE"></div>
+    <div id="g-bs" class="gcard hidden">
+      <div class="topbar"><button class="back" data-back>← к играм</button><span class="scorechip">ты <b id="bsW">0</b> : <b id="bsL">0</b> Юки</span></div>
+      <div class="sea">
+        <div class="seahead"><span>🎯 Флот Юки — стреляй</span><span class="fleet" id="bsFleetE"></span></div>
+        <div class="bwrap"><span></span><div class="blab" id="bsColsE"></div><div class="blab v" id="bsRowsE"></div><div class="bgrid enemy" id="bsE"></div></div>
+      </div>
       <div class="yuki-say" id="bsSay"></div>
-      <div class="label">Твой флот</div>
-      <div class="bs" id="bsM"></div>
-      <div class="row">
-        <button id="bsShuffle" style="flex:1">Перемешать корабли</button>
-        <button id="bsNew" style="flex:1">Новая игра</button>
+      <div class="sea small">
+        <div class="seahead"><span>⚓ Твой флот</span><span class="fleet" id="bsFleetM"></span></div>
+        <div class="bwrap"><span></span><div class="blab" id="bsColsM"></div><div class="blab v" id="bsRowsM"></div><div class="bgrid" id="bsM"></div></div>
+      </div>
+      <div class="btnrow">
+        <button id="bsShuffle">Перемешать корабли</button>
+        <button id="bsNew">Новая игра</button>
       </div>
       <button class="primary" style="width:100%;margin-top:10px" data-report="bs">Рассказать Юки 💌</button>
     </div>
@@ -443,13 +554,17 @@ const say = (id, arr) => { $(id).textContent = rnd(arr); };
 // ---------- карты ----------
 const SUITS = ["♠", "♥", "♦", "♣"];
 const RED = s => s === "♥" || s === "♦";
-function cardHTML(c, cls = "") {
-  if (!c) return `<div class="c back-c ${cls}" data-k="back"></div>`;
-  return `<div class="c ${RED(c.s) ? "red" : ""} ${cls}" data-k="${c.r}${c.s}"><span>${c.r}</span><span class="s">${c.s}</span></div>`;
+const store = {get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+               set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+function cardHTML(c, cls = "", extra = "") {
+  if (!c) return `<div class="c back-c ${cls}" data-k="back" ${extra}></div>`;
+  const r = c.r === "10" ? "10" : c.r;
+  return `<div class="c ${RED(c.s) ? "red" : ""} ${cls}" data-k="${c.r}${c.s}" ${extra}><span class="tl">${r}<i>${c.s}</i></span><span class="mid">${c.s}</span><span class="br">${r}<i>${c.s}</i></span></div>`;
 }
 
-// ================= БЛЭКДЖЕК =================
-let bj = {};
+// ================= БЛЭКДЖЕК (казино-стол, ставки) =================
+let bj = {p: [], y: [], over: true, phase: "bet"};
+let bjBank = store.get("yuki_bank", 1000), bjBet = 0, bjLastBet = store.get("yuki_lastbet", 50);
 const BJ_RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 function bjVal(h) {
   let v = 0, a = 0;
@@ -457,56 +572,104 @@ function bjVal(h) {
   while (v > 21 && a) { v -= 10; a--; }
   return v;
 }
+const isBJ = h => h.length === 2 && bjVal(h) === 21;
+function chipStack(v) {
+  const out = []; let left = v;
+  for (const d of [100, 50, 25, 10]) while (left >= d && out.length < 8) { out.push(d); left -= d; }
+  return `<div class="chipstack">${out.map((d, i) => `<div class="chip" data-v="${d}" style="top:${-i * 4}px">${i === out.length - 1 ? v : ""}</div>`).join("")}</div>`;
+}
 function bjNew() {
   try { FX_PREV.clear(); } catch (e) {}
-  const deck = [];
-  for (const s of SUITS) for (const r of BJ_RANKS) deck.push({r, s});
-  bj = {deck: shuffle(deck), p: [], y: [], over: false};
-  bj.p.push(bj.deck.pop(), bj.deck.pop()); bj.y.push(bj.deck.pop(), bj.deck.pop());
-  say("bjSay", ["раздаю, зай 😏", "ну давай, удиви меня", "посмотрим, кто кого 🃏", "только не плачь, если проиграешь 😌"]);
-  if (bjVal(bj.p) === 21) return bjEnd();
+  if (bjBank < 10) { bjBank += 500; store.set("yuki_bank", bjBank); say("bjSay", ["ты на нуле 😭 держи 500 от меня, вернёшь поцелуями 😘"]); }
+  else say("bjSay", ["делай ставку, зай 😏", "ставки, господа 🎰", "ну что, рискнёшь? 💎"]);
+  bj = {p: [], y: [], over: true, phase: "bet", busy: false, doubled: false};
+  bjBet = Math.min(bjLastBet, bjBank - (bjBank % 5));
   bjRender();
 }
 function bjRender() {
   $("bjP").innerHTML = bj.p.map(c => cardHTML(c)).join("");
   $("bjY").innerHTML = bj.y.map((c, i) => cardHTML(i === 1 && !bj.over ? null : c)).join("");
-  $("bjPS").textContent = "· " + bjVal(bj.p);
-  $("bjYS").textContent = bj.over ? "· " + bjVal(bj.y) : "";
-  $("bjHit").disabled = $("bjStand").disabled = bj.over;
+  $("bjPS").textContent = bj.p.length ? bjVal(bj.p) : "";
+  $("bjYS").textContent = bj.y.length ? (bj.over ? bjVal(bj.y) : bjVal([bj.y[0]])) : "";
+  $("bjSpot").innerHTML = bjBet ? chipStack(bjBet) : "";
+  $("bjBank").textContent = bjBank; $("bjBet").textContent = bjBet;
+  const betting = bj.phase !== "play";
+  $("bjBetUI").classList.toggle("hidden", !betting);
+  $("bjPlayUI").classList.toggle("hidden", betting);
+  $("bjDeal").disabled = !bjBet || bj.busy;
+  $("bjDeal").textContent = bj.phase === "done" ? "Новая раздача" : "Раздать";
+  $("bjDouble").disabled = bj.p.length !== 2 || bjBank < bjBet || bj.busy;
+  $("bjHit").disabled = $("bjStand").disabled = bj.busy || bj.over;
   [$("bjW").textContent, $("bjL").textContent, $("bjD").textContent] = SCORE.bj;
 }
+document.querySelectorAll("#bjBetUI .chip").forEach(b => b.onclick = () => {
+  if (bj.busy) return;
+  if (bj.phase === "done") { bj.p = []; bj.y = []; bj.phase = "bet"; bjBet = 0; try { FX_PREV.clear(); } catch (e) {} }
+  const v = +b.dataset.v;
+  if (bjBet + v > bjBank) { say("bjSay", ["столько нет в банке, зай 🙃"]); return; }
+  haptic(); bjBet += v; bjRender();
+});
+$("bjClear").onclick = () => { if (bj.busy) return; haptic(); if (bj.phase === "done") { bj.p = []; bj.y = []; bj.phase = "bet"; } bjBet = 0; bjRender(); };
+$("bjDeal").onclick = async () => {
+  if (bj.busy || !bjBet) return;
+  if (bjBet > bjBank) { bjBet = bjBank - (bjBank % 5); if (!bjBet) return bjNew(); }
+  haptic("medium");
+  try { FX_PREV.clear(); } catch (e) {}
+  bjLastBet = bjBet; store.set("yuki_lastbet", bjBet);
+  bjBank -= bjBet; store.set("yuki_bank", bjBank);
+  const deck = [];
+  for (let k = 0; k < 2; k++) for (const s of SUITS) for (const r of BJ_RANKS) deck.push({r, s});
+  bj = {deck: shuffle(deck), p: [], y: [], over: false, phase: "play", busy: true, doubled: false};
+  bjRender();
+  for (const who of ["p", "y", "p", "y"]) { bj[who].push(bj.deck.pop()); bjRender(); haptic(); await sleep(280); }
+  bj.busy = false;
+  say("bjSay", ["ну, что скажешь? 😏", "ещё или хватит?", "думай, зай 🃏", "у меня тут интересно 👀"]);
+  if (isBJ(bj.p) || (bj.y[0].r === "A" || "10JQK".includes(bj.y[0].r)) && isBJ(bj.y)) return bjEnd();
+  bjRender();
+};
 $("bjHit").onclick = () => {
   if (bj.busy || bj.over) return;
   haptic(); bj.p.push(bj.deck.pop());
   const v = bjVal(bj.p);
-  if (v > 21) return bjEnd();
-  if (v === 21) return bjEnd();
+  if (v >= 21) return bjEnd();
   say("bjSay", ["рискуешь 👀", "ещё одну? смелый", "хмм…", "давай-давай 😏"]);
   bjRender();
 };
-$("bjStand").onclick = () => { if (bj.over) return; haptic(); bjEnd(); };
-$("bjNew").onclick = () => { if (bj.busy) return; haptic(); bjNew(); };
+$("bjStand").onclick = () => { if (bj.over || bj.busy) return; haptic(); bjEnd(); };
+$("bjDouble").onclick = () => {
+  if (bj.over || bj.busy || bj.p.length !== 2 || bjBank < bjBet) return;
+  haptic("medium"); bjBank -= bjBet; bjBet *= 2; bj.doubled = true; store.set("yuki_bank", bjBank);
+  bj.p.push(bj.deck.pop()); say("bjSay", ["ва-банк? 😳", "удвоил… смелый мальчик 😏"]);
+  bjRender(); setTimeout(bjEnd, 500);
+};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function bjEnd() {
   if (bj.busy) return;
   bj.busy = true;
-  const pv = bjVal(bj.p);
-  bj.over = true; bjRender();             // переворачиваем её закрытую карту
-  if (pv <= 21) {
+  const pv = bjVal(bj.p), pBJ = isBJ(bj.p);
+  bj.over = true; bjRender();
+  if (pv <= 21 && !pBJ) {
     await sleep(650);
     while (bjVal(bj.y) < 17) { bj.y.push(bj.deck.pop()); bjRender(); haptic(); await sleep(600); }
   }
-  bj.busy = false;
-  const yv = bjVal(bj.y);
-  let res;
+  const yv = bjVal(bj.y), yBJ = isBJ(bj.y);
+  let res, pay = 0;
   if (pv > 21) res = "lose";
-  else if (yv > 21 || pv > yv) res = "win";
+  else if (pBJ && !yBJ) { res = "win"; pay = Math.floor(bjBet * 2.5); }
+  else if (yBJ && !pBJ) res = "lose";
+  else if (yv > 21 || pv > yv) { res = "win"; pay = bjBet * 2; }
   else if (pv < yv) res = "lose";
-  else res = "draw";
-  if (res === "win") { SCORE.bj[0]++; say("bjSay", ["ну ладно, ты выиграл 🙄", "повезло тебе, зай 😤", "эй, так нечестно 😭", "ок, этот раунд твой 🫶"]); haptic("heavy"); }
-  if (res === "lose") { SCORE.bj[1]++; say("bjSay", pv > 21 ? ["перебор, зай 😂", "ахах, перебрал 😏", "жадность фраера сгубила 🤭"] : ["я выиграла 😌", "учись, пока я жива 😏", "моя победа, целуй 😘"]); }
+  else { res = "draw"; pay = bjBet; }
+  bjBank += pay; store.set("yuki_bank", bjBank);
+  bj.busy = false; bj.phase = "done";
+  if (res === "win") { SCORE.bj[0]++; say("bjSay", pBJ ? ["блэкджек?! ну ты везунчик 😳💎"] : ["ну ладно, ты выиграл 🙄", "повезло тебе, зай 😤", "эй, так нечестно 😭", "ок, этот раунд твой 🫶"]); haptic("heavy"); }
+  if (res === "lose") { SCORE.bj[1]++; say("bjSay", pv > 21 ? ["перебор, зай 😂", "ахах, перебрал 😏", "жадность фраера сгубила 🤭"] : yBJ ? ["блэкджек у меня 😌 прости"] : ["я выиграла 😌", "учись, пока я жива 😏", "моя победа, целуй 😘"]); }
   if (res === "draw") { SCORE.bj[2]++; say("bjSay", ["ничья, мы идеальная пара 🥰", "поровну, как и должно быть 😌"]); }
-  bjRender(); fx(res, "g-bj", pv > 21 ? "Перебор 💥" : null);
+  bjRender();
+  fx(res, "g-bj", res === "win" ? `+${pay - bjBet} 💎` : pv > 21 ? "Перебор 💥" : res === "lose" ? `−${bjBet} 💎` : null);
+  if (bj.doubled) bjBet = bjBet / 2;
+  bjBet = Math.min(bjBet, bjBank); 
+  $("bjBet").textContent = bjBet;
 }
 
 // ================= КРЕСТИКИ-НОЛИКИ =================
@@ -588,16 +751,26 @@ function bsNew() {
   bsRender();
 }
 function bsRender() {
+  const LET = "АБВГДЕЖЗ";
+  for (const s of ["E", "M"]) {
+    $("bsCols" + s).innerHTML = [...LET].map(l => `<span>${l}</span>`).join("");
+    $("bsRows" + s).innerHTML = [...Array(N)].map((_, i) => `<span>${i + 1}</span>`).join("");
+  }
   const cell = (grid, shots, i, showShips) => {
     const s = shots[i], id = grid.g[i];
-    if (s === 2) return grid.ships[id - 1].hits >= grid.ships[id - 1].cells.length ? "sunk" : "hit";
-    if (s === 1) return "miss";
-    return showShips && id ? "ship" : "";
+    if (!id) return s ? `<div class="miss"></div>` : `<div></div>`;
+    const sh = grid.ships[id - 1], sunk = sh.hits >= sh.cells.length;
+    if (!(showShips || sunk)) return s === 2 ? `<div class="hit"><b>🔥</b></div>` : `<div></div>`;
+    const cells = sh.cells, k = cells.indexOf(i), hor = cells.length > 1 && cells[1] - cells[0] === 1;
+    const shape = cells.length === 1 ? "one" : (hor ? "h" : "v") + (k === 0 ? " st" : k === cells.length - 1 ? " en" : "");
+    const mark = sunk ? `<b>✕</b>` : s === 2 ? `<b>🔥</b>` : "";
+    return `<div class="${shape}${sunk ? " sunk" : s === 2 ? " hit" : ""}"><i class="hull"></i>${mark}</div>`;
   };
-  $("bsE").style.gridTemplateColumns = $("bsM").style.gridTemplateColumns = `repeat(${N},1fr)`;
-  $("bsE").innerHTML = [...Array(N * N)].map((_, i) => `<div data-i="${i}" class="${cell(bs.en, bs.myShots, i, bs.over)}"></div>`).join("");
-  $("bsM").innerHTML = [...Array(N * N)].map((_, i) => `<div class="${cell(bs.me, bs.enShots, i, true)}"></div>`).join("");
-  $("bsE").querySelectorAll("div").forEach(d => d.onclick = () => bsShoot(+d.dataset.i));
+  const fleet = grid => grid.ships.map(sh => `<span class="${sh.hits >= sh.cells.length ? "dead" : ""}">${"<i></i>".repeat(sh.cells.length)}</span>`).join("");
+  $("bsE").innerHTML = [...Array(N * N)].map((_, i) => cell(bs.en, bs.myShots, i, bs.over)).join("");
+  $("bsM").innerHTML = [...Array(N * N)].map((_, i) => cell(bs.me, bs.enShots, i, true)).join("");
+  [...$("bsE").children].forEach((d, i) => d.onclick = () => bsShoot(i));
+  $("bsFleetE").innerHTML = fleet(bs.en); $("bsFleetM").innerHTML = fleet(bs.me);
   $("bsShuffle").disabled = bs.started;
   [$("bsW").textContent, $("bsL").textContent] = SCORE.bs;
 }
@@ -641,104 +814,141 @@ function yukiTurn() {
 $("bsShuffle").onclick = () => { if (!bs.started) { bs.me = placeFleet(); bsRender(); } };
 $("bsNew").onclick = () => { haptic(); bsNew(); };
 
-// ================= ДУРАК (подкидной, 1 на 1) =================
+// ================= ДУРАК (подкидной / переводной, 1 на 1) =================
 const DK_RANKS = ["6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const rv = c => DK_RANKS.indexOf(c.r);
-let dk = {};
+let dk = {}, dkMode = store.get("yuki_dkmode", "podkid"), dkTimer = null;
+const later = (fn, ms) => { clearTimeout(dkTimer); dkTimer = setTimeout(fn, ms); };
+document.querySelectorAll("#dkMode button").forEach(b => b.onclick = () => {
+  if (b.dataset.mode === dkMode) return;
+  dkMode = b.dataset.mode; store.set("yuki_dkmode", dkMode); haptic(); dkNew();
+});
 function dkNew() {
   try { FX_PREV.clear(); } catch (e) {}
+  clearTimeout(dkTimer);
+  document.querySelectorAll("#dkMode button").forEach(x => x.classList.toggle("on", x.dataset.mode === dkMode));
   const deck = [];
   for (const s of SUITS) for (const r of DK_RANKS) deck.push({r, s});
   shuffle(deck);
   const p = deck.splice(0, 6), y = deck.splice(0, 6);
   const trumpCard = deck.shift(); deck.push(trumpCard); // козырь — последняя карта колоды
-  dk = {deck, p, y, trump: trumpCard.s, trumpCard, table: [], attacker: null, over: false, sel: null, out: 0};
-  // первым ходит тот, у кого младший козырь
+  dk = {deck, p, y, trump: trumpCard.s, trumpCard, table: [], attacker: null, over: false, out: 0, mode: dkMode};
   const lowT = h => Math.min(...h.filter(c => c.s === dk.trump).map(rv), 99);
   dk.attacker = lowT(p) <= lowT(y) ? "p" : "y";
   sortHand(dk.p);
-  say("dkSay", dk.attacker === "p" ? ["у тебя младший козырь, ходи 😏", "твой ход, зай"] : ["я хожу первая 😌", "мой ход, держись"]);
+  say("dkSay", [(dk.mode === "perevod" ? "переводной 😈 " : "") + (dk.attacker === "p" ? rnd(["у тебя младший козырь, ходи 😏", "твой ход, зай"]) : rnd(["я хожу первая 😌", "мой ход, держись"]))]);
   dkRender();
-  if (dk.attacker === "y") setTimeout(yAttack, 700);
+  if (dk.attacker === "y") later(yAttack, 800);
 }
 function sortHand(h) { h.sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || rv(a) - rv(b)); }
 const beats = (a, d) => (d.s === a.s && rv(d) > rv(a)) || (d.s === dk.trump && a.s !== dk.trump);
 const tableRanks = () => new Set(dk.table.flatMap(p => [p.a.r, p.d && p.d.r].filter(Boolean)));
 const unbeaten = () => dk.table.findIndex(p => !p.d);
+const openCount = () => dk.table.filter(p => !p.d).length;
 const toBito = () => { dk.out += dk.table.reduce((n, p) => n + 1 + (p.d ? 1 : 0), 0); dk.table = []; };
 function canThrow(card, defHand) {
-  const maxCards = Math.min(6, defHand.length + dk.table.filter(p => !p.d).length);
-  if (dk.table.filter(p => !p.d).length >= defHand.length) return false;
+  if (openCount() >= defHand.length) return false;
   if (dk.table.length >= 6) return false;
   return dk.table.length === 0 || tableRanks().has(card.r);
 }
+// перевод: ещё ничего не побито, карта того же достоинства, и у нового защитника хватает карт
+function canTransfer(card, newDefHand) {
+  return dk.mode === "perevod" && dk.table.length > 0 && dk.table.length < 6 && dk.table.every(p => !p.d)
+    && card.r === dk.table[0].a.r && newDefHand.length >= dk.table.length + 1;
+}
 function dkRender() {
-  $("dkTrump").innerHTML = cardHTML(dk.trumpCard, "trump");
+  $("dkTrump").innerHTML = dk.deck.length ? cardHTML(dk.trumpCard, "trump") : `<div class="cnt" style="margin-top:30px">козырь ${dk.trump}</div>`;
+  $("dkStack").innerHTML = dk.deck.length > 1 ? [0, 1, 2].slice(0, Math.min(3, dk.deck.length - 1)).map(i => cardHTML(null, "", `style="left:${i * 2}px;top:${-i * 2}px"`)).join("") : "";
   $("dkDeck").textContent = dk.deck.length;
   $("dkYN").textContent = dk.y.length;
-  $("dkY").innerHTML = dk.y.map(() => `<div class="c back-c" data-k="back" style="width:22px;height:32px"></div>`).join("");
-  $("dkTable").innerHTML = dk.table.map(p => `<div class="pair">${cardHTML(p.a)}${p.d ? cardHTML(p.d) : ""}</div>`).join("") || `<span class="muted">пусто</span>`;
-  const myTurnAttack = dk.attacker === "p" && !dk.over;
-  const myTurnDefend = dk.attacker === "y" && !dk.over && unbeaten() >= 0;
-  $("dkRole").textContent = dk.over ? "" : myTurnAttack ? "· ты ходишь/подкидываешь" : myTurnDefend ? "· ты отбиваешься" : "· ждём Юки";
+  $("dkY").innerHTML = dk.y.map((_, i) => cardHTML(null, "mini")).join("");
+  $("dkTable").innerHTML = dk.table.map(p => `<div class="pair">${cardHTML(p.a, p.a.s === dk.trump ? "trump" : "")}${p.d ? cardHTML(p.d, p.d.s === dk.trump ? "trump" : "") : ""}</div>`).join("") || `<span class="empty-table">стол пуст</span>`;
+  const myAttack = dk.attacker === "p" && !dk.over;
+  const myDefend = dk.attacker === "y" && !dk.over && unbeaten() >= 0;
+  $("dkRole").textContent = dk.over ? "игра окончена" : myAttack ? (dk.table.length ? "подкидывай или жми «Бито»" : "твой ход") : myDefend ? (dk.mode === "perevod" && dk.table.every(p => !p.d) ? "отбивайся или переводи ↪" : "отбивайся") : "Юки думает…";
   $("dkP").innerHTML = dk.p.map((c, i) => {
     let cls = c.s === dk.trump ? "trump" : "";
-    if (myTurnAttack && canThrow(c, dk.y)) cls += " can";
-    if (myTurnDefend && beats(dk.table[unbeaten()].a, c)) cls += " can";
-    return `<div data-i="${i}" data-k="${c.r}${c.s}" class="c ${RED(c.s) ? "red" : ""} ${cls}"><span>${c.r}</span><span class="s">${c.s}</span></div>`;
+    if (myAttack) cls += canThrow(c, dk.y) ? " can" : " dim";
+    if (myDefend) cls += canTransfer(c, dk.y) ? " tr" : dk.table.some(p => !p.d && beats(p.a, c)) ? " can" : " dim";
+    return cardHTML(c, cls, `data-i="${i}"`);
   }).join("");
   $("dkP").querySelectorAll(".c").forEach(el => el.onclick = () => pPlay(+el.dataset.i));
-  $("dkBito").disabled = !(myTurnAttack && dk.table.length && unbeaten() < 0);
-  $("dkTake").disabled = !myTurnDefend;
+  $("dkBito").disabled = !(myAttack && dk.table.length && unbeaten() < 0);
+  $("dkTake").disabled = !myDefend;
   [$("dkW").textContent, $("dkL").textContent] = SCORE.durak;
 }
 function pPlay(i) {
   if (dk.over) return;
   const c = dk.p[i];
   if (dk.attacker === "p") {
-    if (!canThrow(c, dk.y)) { say("dkSay", ["такой нельзя подкинуть 🙃", "только того же достоинства, зай"]); return; }
+    if (!canThrow(c, dk.y)) { say("dkSay", dk.table.length ? ["такую нельзя подкинуть 🙃", "только того же достоинства, зай"] : ["ходи любой картой 😌"]); return; }
     haptic(); dk.p.splice(i, 1); dk.table.push({a: c, d: null}); dkRender();
-    setTimeout(yDefend, 600);
-  } else {
-    const u = unbeaten();
-    if (u < 0) return;
-    if (!beats(dk.table[u].a, c)) { say("dkSay", ["этой не побьёшь 😏", "старше надо или козырем"]); return; }
-    haptic(); dk.p.splice(i, 1); dk.table[u].d = c; dkRender();
-    if (checkEnd()) return;
-    setTimeout(yThrowOrBito, 600);
+    later(yDefend, 700);
+    return;
   }
+  if (unbeaten() < 0) return;
+  if (canTransfer(c, dk.y)) {
+    haptic("medium"); dk.p.splice(i, 1); dk.table.push({a: c, d: null}); dk.attacker = "p";
+    say("dkSay", ["перевёл?! ах ты хитрый 😳", "ой всё, перевод 😤", "ну ты даёшь, перевод на меня 🙄"]);
+    dkRender(); later(yDefend, 900); return;
+  }
+  const u = dk.table.findIndex(p => !p.d && beats(p.a, c));
+  if (u < 0) { say("dkSay", ["этой не побьёшь 😏", "старше надо или козырем"]); return; }
+  haptic(); dk.p.splice(i, 1); dk.table[u].d = c; dkRender();
+  if (unbeaten() >= 0) return;           // ещё есть что отбивать
+  if (checkEnd()) return;
+  later(yThrowOrBito, 700);
 }
 // --- Юки атакует
 function yAttack() {
-  if (dk.over) return;
+  if (dk.over || dk.attacker !== "y") return;
   const opts = dk.y.filter(c => canThrow(c, dk.p));
   if (!opts.length) return;
   opts.sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || rv(a) - rv(b));
   const c = opts[0];
   dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null});
+  // иногда сразу выкладывает пару одинаковых
+  const twin = dk.y.find(x => x.r === c.r && x.s !== dk.trump && openCount() < dk.p.length);
+  if (twin && Math.random() < 0.5) { dk.y.splice(dk.y.indexOf(twin), 1); dk.table.push({a: twin, d: null}); }
   say("dkSay", ["держи 😏", "отбивайся, зай", "а вот так?", "ну-ка"]);
   dkRender();
 }
-// --- Юки защищается
+// --- Юки защищается (от всех открытых карт сразу)
 function yDefend() {
-  if (dk.over) return;
-  const u = unbeaten(); if (u < 0) return;
-  const att = dk.table[u].a;
-  const opts = dk.y.filter(c => beats(att, c)).sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || rv(a) - rv(b));
-  const cheap = opts.filter(c => !(c.s === dk.trump && rv(c) >= 5 && dk.deck.length > 6)); // не тратит старшие козыри рано
-  const pick = cheap[0] || opts[0];
-  if (!pick) {
+  if (dk.over || dk.attacker !== "p") return;
+  if (unbeaten() < 0) return;
+  // перевод
+  if (dk.mode === "perevod") {
+    const tr = dk.y.filter(c => canTransfer(c, dk.p)).sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || 0);
+    if (tr.length && (tr[0].s !== dk.trump || dk.deck.length < 4) && Math.random() < 0.8) {
+      const c = tr[0]; dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null}); dk.attacker = "y";
+      say("dkSay", ["перевожу 😈", "а я переведу 😏 отбивайся", "лови обратно ↪"]); dkRender(); return;
+    }
+  }
+  const plan = (saveTrumps) => {
+    const used = new Set(), picks = [];
+    for (const p of dk.table) {
+      if (p.d) continue;
+      const opts = dk.y.filter(c => !used.has(c) && beats(p.a, c) && !(saveTrumps && c.s === dk.trump && rv(c) >= 5 && dk.deck.length > 6))
+        .sort((a, b) => (a.s === dk.trump) - (b.s === dk.trump) || rv(a) - rv(b));
+      if (!opts.length) return null;
+      used.add(opts[0]); picks.push([p, opts[0]]);
+    }
+    return picks;
+  };
+  const picks = plan(true) || plan(false);
+  if (!picks) {
     say("dkSay", ["беру… 😤", "ладно, забираю", "ну и ладно, беру 🙄"]);
     dk.y.push(...dk.table.flatMap(p => [p.a, p.d].filter(Boolean))); dk.table = [];
-    refill("p"); dkRender(); checkEnd(); return; // атакующий остаётся тот же — ты
+    refill("p"); dkRender(); checkEnd(); return; // ходишь снова ты
   }
-  dk.y.splice(dk.y.indexOf(pick), 1); dk.table[u].d = pick;
+  for (const [p, c] of picks) { dk.y.splice(dk.y.indexOf(c), 1); p.d = c; }
   say("dkSay", ["бью 😌", "отбила", "легко 😏", "мимо, зай"]);
   dkRender(); checkEnd();
 }
 // --- Юки подкидывает или говорит «бито» (ты защищаешься)
 function yThrowOrBito() {
-  if (dk.over) return;
+  if (dk.over || dk.attacker !== "y") return;
   const ranks = tableRanks();
   const opts = dk.y.filter(c => ranks.has(c.r) && canThrow(c, dk.p) && c.s !== dk.trump).sort((a, b) => rv(a) - rv(b));
   if (opts.length && rv(opts[0]) < 6) {
@@ -750,23 +960,24 @@ function yThrowOrBito() {
 }
 // --- ты говоришь «бито» (Юки отбилась)
 $("dkBito").onclick = () => {
+  if (dk.over || dk.attacker !== "p" || !dk.table.length || unbeaten() >= 0) return;
   haptic(); toBito(); refill("p"); dk.attacker = "y"; dkRender();
-  if (!checkEnd()) setTimeout(yAttack, 600);
+  if (!checkEnd()) later(yAttack, 700);
 };
 // --- ты берёшь
 $("dkTake").onclick = () => {
+  if (dk.over || dk.attacker !== "y" || unbeaten() < 0) return;
   haptic();
-  // перед тем как ты заберёшь, Юки может подкинуть ещё
   const ranks = tableRanks();
   let extra = dk.y.filter(c => ranks.has(c.r) && c.s !== dk.trump).sort((a, b) => rv(a) - rv(b));
-  const room = Math.min(6 - dk.table.length, dk.p.length - dk.table.filter(p => !p.d).length);
+  const room = Math.min(6 - dk.table.length, dk.p.length - openCount());
   extra = extra.slice(0, Math.max(0, room));
   extra.forEach(c => { dk.y.splice(dk.y.indexOf(c), 1); dk.table.push({a: c, d: null}); });
   dk.p.push(...dk.table.flatMap(p => [p.a, p.d].filter(Boolean))); dk.table = [];
   sortHand(dk.p);
   say("dkSay", extra.length ? ["забирай, и это тоже 😏", "на, держи ещё на память 😘"] : ["бери-бери 😌", "ахах, забирай"]);
   refill("y"); dkRender();
-  if (!checkEnd()) setTimeout(yAttack, 700);
+  if (!checkEnd()) later(yAttack, 800);
 };
 function refill(first) {
   const order = first === "p" ? ["p", "y"] : ["y", "p"];
@@ -778,7 +989,7 @@ function checkEnd() {
   const pe = dk.p.length === 0, ye = dk.y.length === 0;
   if (!pe && !ye) return false;
   if (dk.table.some(p => !p.d)) return false; // ещё идёт розыгрыш
-  dk.over = true;
+  dk.over = true; clearTimeout(dkTimer);
   if (pe && ye) say("dkSay", ["ничья! никто не дурак 🥰"]);
   else if (pe) { SCORE.durak[0]++; say("dkSay", ["ты вышел… значит я дурочка 😭", "ладно, ты победил, но я отыграюсь 😤"]); haptic("heavy"); }
   else { SCORE.durak[1]++; say("dkSay", ["я вышла! ты дурачок 😘", "дурак, но любимый 🫶"]); }
