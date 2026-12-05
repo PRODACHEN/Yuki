@@ -320,6 +320,52 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   haptic();
 });
 
+// ---------- встроенные данные: приложение работает, даже если бот ничего не передал ----------
+const BUILTIN = {
+  since: "2026-06-04",
+  schedule: {"group": "АС-61 (НН ІАТ, КПІ)", "week2_monday": "2026-11-30", "times": {"1": "08:30", "2": "10:25", "3": "12:20", "4": "14:15", "5": "16:10"}, "weeks": {"1": {"ПН": [[1, "Фізика", "лекція"], [2, "Вища математика", "лекція"], [3, "Хімія", "лекція"]], "ВТ": [], "СР": [[1, "Інформаційні технології", "лаба"], [2, "Вища математика", "практика"], [3, "Фізика", "практика"], [4, "Основи авіації та космонавтики", "практика"]], "ЧТ": [[1, "Історико-філософські засади", "практика"], [2, "Англійська", "практика"], [3, "Хімія", "лаба"]], "ПТ": [[1, "Основи авіації та космонавтики", "лекція"], [3, "Історико-філософські засади", "лекція"]], "СБ": []}, "2": {"ПН": [[2, "Вища математика", "лекція"], [3, "Хімія", "лекція"]], "ВТ": [], "СР": [[1, "Інформаційні технології", "лаба"], [2, "Вища математика", "практика"], [3, "Фізика", "лаба"], [4, "Англійська", "практика"]], "ЧТ": [[2, "Англійська", "практика"], [3, "Вища математика", "практика"]], "ПТ": [[1, "Основи авіації та космонавтики", "лекція"]], "СБ": []}}},
+  dates: [["12-24", "экзамен по физике"], ["12-28", "экзамен по вышмату"], ["12-31", "Новый год 🎄"],
+          ["06-22", "ДР Никиты 🎂"], ["06-23", "ДР Юки 🎂"], ["06-04", "годовщина 💞"]],
+};
+function weekNow(S) {
+  const ref = new Date(S.week2_monday + "T00:00:00"), d = new Date();
+  const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+  const w = Math.round((mon - ref) / 6048e5);
+  return ((w % 2) + 2) % 2 === 0 ? "2" : "1";
+}
+function builtinDates() {
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const out = [];
+  for (const [md, text] of BUILTIN.dates) {
+    const [m, d] = md.split("-").map(Number);
+    let when = new Date(t.getFullYear(), m - 1, d);
+    if (when < t) when = new Date(t.getFullYear() + 1, m - 1, d);
+    const left = Math.round((when - t) / 864e5);
+    if (left <= 45) out.push([left, `${text} — ${left === 0 ? "сегодня" : left === 1 ? "завтра" : "через " + left + " дн."}`]);
+  }
+  return out.sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 4);
+}
+function builtinStatus() {
+  const h = new Date().getHours();
+  return h < 9 ? "спит 😴" : h < 11 ? "только проснулась ☕" : h < 18 ? "на парах / рисует 🎨" : "дома, скучает 🥺";
+}
+function fillDefaults() {
+  D.since = D.since || BUILTIN.since;
+  D.schedule = D.schedule || BUILTIN.schedule;
+  D.week = D.week || weekNow(D.schedule);
+  if (!D.dates || !D.dates.length) D.dates = builtinDates();
+  D.status = D.status || builtinStatus();
+}
+async function loadWeather() {
+  if (D.weather) return;
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&current=temperature_2m");
+    const j = await r.json();
+    D.weather = Math.round(j.current.temperature_2m) + "°C в Киеве";
+    renderProfile();
+  } catch (e) {}
+}
+
 // ---------- профиль ----------
 const SCORE = {bj: [0, 0, 0], durak: [0, 0], ttt: [0, 0, 0], bs: [0, 0]};
 function renderProfile() {
@@ -794,14 +840,18 @@ const FX_PREV = new Map();
   [...CARD_BOXES, ...CELL_BOXES].forEach(id => $(id) && obs.observe($(id), {childList: true}));
 })();
 
-loadData().then(d => {
-  D = d || {};
-  schW = String(D.week || "1");
-  renderProfile();
-  renderSchedule();
-});
+fillDefaults();
+schW = String(D.week);
 renderProfile();
 renderSchedule();
+loadData().then(d => {
+  D = d || {};
+  fillDefaults();
+  schW = String(D.week);
+  renderProfile();
+  renderSchedule();
+  loadWeather();
+});
 </script>
 </body>
 </html>
